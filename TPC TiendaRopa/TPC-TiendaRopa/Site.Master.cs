@@ -12,14 +12,38 @@ namespace TPC_TiendaRopa
 
             return pagina.Contains("Login") ||
                    pagina.Contains("Registro") ||
-                   pagina.Contains("RecuperarClave");
+                   pagina.Contains("RecuperarClave") ||
+                   pagina.Contains("Error");
+        }
+        private bool esPaginaSoloAdmin()
+        {
+            string pagina = (Request.AppRelativeCurrentExecutionFilePath ?? string.Empty).ToLower();
+
+            return pagina.Contains("marca") ||
+                   pagina.Contains("proveedor") ||
+                   pagina.Contains("tipo") ||
+                   pagina.Contains("usuario") ||
+                   pagina.Contains("compra") ||
+                   pagina.Contains("reporte");
         }
 
         protected void Page_Init(object sender, EventArgs e)
         {
-            if (!esPaginaPublica() && Session["Usuario"] == null)
+            if (esPaginaPublica())
+                return;
+
+            // 1. Si no está logueado, manda al Login
+            if (Session["Usuario"] == null)
             {
                 Response.Redirect("~/Login.aspx", true);
+                return;
+            }
+
+            // 2. Si está logueado pero es Vendedor e intenta entrar por URL a una sección de Admin
+            if (esPaginaSoloAdmin() && !Seguridad.EsAdmin())
+            {
+                Session["error"] = "Acceso denegado. No tenés permisos de Administrador para ingresar a esta sección.";
+                Response.Redirect("~/Error.aspx", true);
             }
         }
 
