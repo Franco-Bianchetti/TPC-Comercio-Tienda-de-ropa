@@ -111,7 +111,7 @@
                         <a href="FormularioUsuario.aspx?id=<%# Eval("Id") %>"
                             class="btn btn-warning btn-sm">
                             Editar
-                        </a>
+                        </a>          
 
                         <asp:Button
                             ID="btnEliminarFila"
@@ -121,6 +121,15 @@
                             CommandName="Eliminar"
                             CommandArgument='<%# Eval("Id") %>'
                             OnClientClick="return confirm('¿Seguro que querés eliminar este usuario?');" />
+                           <asp:Button
+
+                            ID="btnCambiarRol"
+                            runat="server"
+                            CommandName="CambiarRol"
+                            CommandArgument='<%# Eval("Id") + ";" + Eval("Perfil") %>'
+                            Text='<%# (Dominio.TipoPerfil)Eval("Perfil") == Dominio.TipoPerfil.Administrador ? "Pasar a Vendedor" : "Hacer Admin" %>'
+                            CssClass='<%# (Dominio.TipoPerfil)Eval("Perfil") == Dominio.TipoPerfil.Administrador ? "btn btn-outline-primary btn-sm" : "btn btn-primary btn-sm" %>'
+                            OnClientClick ="return confirm('¿Seguro que querés cambiar el rol de este usuario?');" />
 
                     </asp:Panel>
 

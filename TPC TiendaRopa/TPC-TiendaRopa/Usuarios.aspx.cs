@@ -115,6 +115,36 @@ namespace TPC_TiendaRopa {
 
                 cargarGrilla();
             }
+            if (e.CommandName == "CambiarRol")
+            {
+                if (!Seguridad.EsAdmin())
+                    return;
+
+                string[] args = e.CommandArgument.ToString().Split(';');
+                int id = int.Parse(args[0]);
+                TipoPerfil perfilActual = (TipoPerfil)Enum.Parse(typeof(TipoPerfil), args[1]);
+
+                if (id == Convert.ToInt32(Session["IdUsuario"]))
+                {
+                    lblResultado.Visible = true;
+                    lblResultado.CssClass = "d-block mb-3 text-danger";
+                    lblResultado.Text = "No podés cambiar tu propio perfil.";
+                    return;
+                }
+
+                TipoPerfil nuevoPerfil = (perfilActual == TipoPerfil.Administrador)
+                    ? TipoPerfil.Vendedor
+                    : TipoPerfil.Administrador;
+
+                UsuarioNegocio negocio = new UsuarioNegocio();
+                negocio.cambiarPerfil(id, nuevoPerfil);
+
+                lblResultado.Visible = true;
+                lblResultado.CssClass = "d-block mb-3 text-success";
+                lblResultado.Text = "Perfil actualizado correctamente.";
+
+                cargarGrilla();
+            }
         }
     }
 }

@@ -427,5 +427,27 @@ namespace Negocio {
                 datos.cerrarConexion();
             }
         }
+        public void cambiarPerfil(int idUsuario, TipoPerfil nuevoPerfil)
+        {
+            AccesoDatos datos = new AccesoDatos();
+
+            try
+            {
+                datos.setConsulta(@"
+            UPDATE Usuarios
+            SET IdRol = @IdRol
+            WHERE IdUsuario = @Id");
+
+                datos.setParametro("@IdRol", nuevoPerfil == TipoPerfil.Administrador ? 1 : 2);
+                datos.setParametro("@Id", idUsuario);
+
+                datos.ejecutarAccion();
+            }
+            finally
+            {
+                datos.cerrarConexion();
+            }
+        }
+
     }
 }
