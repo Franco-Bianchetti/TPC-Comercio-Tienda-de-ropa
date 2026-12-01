@@ -18,6 +18,8 @@ namespace Dominio
 
         public Usuario Vendedor { get; set; }
 
+        public decimal DescuentoEfectivoPorcentaje { get; set; }
+
         public decimal Total { get; set; }
 
         public string FormaPago { get; set; }
@@ -31,8 +33,27 @@ namespace Dominio
 
         public decimal CalcularTotal()
         {
-            return Detalles.Sum(
-                d => d.Subtotal);
+            decimal subtotal = Detalles != null
+                ? Detalles.Sum(d => d.Subtotal)
+                : 0m;
+
+            bool esEfectivo = !string.IsNullOrWhiteSpace(FormaPago) &&
+                              FormaPago.Trim().ToLower().Contains("efectivo");
+
+            if (esEfectivo && DescuentoEfectivoPorcentaje > 0m)
+            {
+                decimal porcentajeValido = DescuentoEfectivoPorcentaje;
+                if (porcentajeValido > 100m) porcentajeValido = 100m;
+
+                decimal descuento = subtotal * (porcentajeValido / 100m);
+                Total = subtotal - descuento;
+            }
+            else
+            {
+                Total = subtotal;
+            }
+
+            return Total;
         }
     }
 }

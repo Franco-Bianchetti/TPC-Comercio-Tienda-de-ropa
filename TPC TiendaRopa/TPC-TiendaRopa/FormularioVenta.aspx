@@ -115,6 +115,20 @@
 
                     </div>
 
+                    <div class="col-md-3" id="divDescuentoEfectivo" runat="server">
+
+                        <label>Descuento Efectivo (%)</label>
+
+                        <asp:TextBox
+                            ID="txtDescuentoEfectivo"
+                            runat="server"
+                            CssClass="form-control"
+                            Text="10"
+                            AutoPostBack="true"
+                            OnTextChanged="txtDescuentoEfectivo_TextChanged" />
+
+                    </div>
+
                 </div>
 
                 <hr />
@@ -338,5 +352,6 @@
         </a>
 
     </div>
+
 
 </asp:Content>

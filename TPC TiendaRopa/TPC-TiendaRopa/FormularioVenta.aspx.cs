@@ -123,15 +123,18 @@ namespace TPC_TiendaRopa
                     txtPrecioUnitario.Text =
                         producto.ObtenerPrecioVenta().ToString("0.00");
                 }
+
         protected void ddlFormaPago_SelectedIndexChanged(
             object sender,
             EventArgs e)
         {
+            ActualizarEstadoDescuento();
             actualizarGrilla();
         }
 
         private void actualizarGrilla()
         {
+
             List<DetalleVenta> lista =
                 Session["DetalleVenta"] as
                 List<DetalleVenta>;
@@ -151,22 +154,32 @@ namespace TPC_TiendaRopa
 
             lblSubtotal.Text =
                 "$" + subtotal.ToString("N2");
+            decimal porcentajeDescuento =
+                    ObtenerPorcentajeDescuento();
 
-            decimal descuento = 0;
-
-            if (ddlFormaPago.SelectedValue ==
-                "EFECTIVO")
+            Venta ventaTemp = new Venta
             {
-                descuento =
-                    subtotal * 0.20m;
-            }
+                FormaPago = ddlFormaPago.SelectedValue,
+                DescuentoEfectivoPorcentaje = porcentajeDescuento,
+                Detalles = lista
+            };
+
+            decimal totalFinal =
+                ddlFormaPago.SelectedValue == "EFECTIVO"
+                    ? ventaTemp.CalcularTotal()
+                    : subtotal;
+
+            decimal descuento =
+                subtotal - totalFinal;
+
+            if (descuento < 0m)
+                descuento = 0m;
 
             lblDescuento.Text =
                 "$" + descuento.ToString("N2");
 
             lblTotal.Text =
-                "$" + (subtotal - descuento)
-                .ToString("N2");
+              "$" + totalFinal.ToString("N2");
         }
 
         private void limpiarFormulario()
@@ -667,6 +680,47 @@ namespace TPC_TiendaRopa
             ddlTipoFactura.Enabled = true;
 
             ddlFormaPago.Enabled = true;
+        }
+        private decimal ObtenerPorcentajeDescuento()
+        {
+            if (ddlFormaPago.SelectedValue != "EFECTIVO")
+                return 0m;
+
+            string texto = txtDescuentoEfectivo.Text.Trim().Replace(',', '.');
+            if (decimal.TryParse(
+                texto,
+                System.Globalization.NumberStyles.Any,
+                System.Globalization.CultureInfo.InvariantCulture,
+                out decimal porcentaje))
+            {
+                if (porcentaje < 0m) porcentaje = 0m;
+                if (porcentaje > 100m) porcentaje = 100m;
+                return porcentaje;
+            }
+
+            return 0m;
+        }
+
+        private void ActualizarEstadoDescuento()
+        {
+            bool esEfectivo = ddlFormaPago.SelectedValue == "EFECTIVO";
+            txtDescuentoEfectivo.Enabled = esEfectivo;
+
+            if (!esEfectivo)
+            {
+                txtDescuentoEfectivo.Text = "0";
+            }
+            else if (string.IsNullOrWhiteSpace(txtDescuentoEfectivo.Text))
+            {
+                txtDescuentoEfectivo.Text = "10";
+            }
+        }
+
+        protected void txtDescuentoEfectivo_TextChanged(object sender, EventArgs e)
+        {
+            decimal porcentaje = ObtenerPorcentajeDescuento();
+            txtDescuentoEfectivo.Text = porcentaje.ToString("0.##");
+            actualizarGrilla();
         }
     }
 }

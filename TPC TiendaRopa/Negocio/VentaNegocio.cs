@@ -130,6 +130,7 @@ namespace Negocio
 
         public void guardar(Venta venta)
         {
+            venta.CalcularTotal();
             int idVenta = 0;
             AccesoDatos datos = new AccesoDatos();
 
@@ -168,6 +169,7 @@ namespace Negocio
                 datos.setParametro("@FechaVenta", venta.Fecha);
                 datos.setParametro("@Cliente", venta.Cliente.Id);
                 datos.setParametro("@Usuario", venta.Vendedor.Id);
+                datos.setParametro("@DescuentoEfectivoPorcentaje", venta.DescuentoEfectivoPorcentaje);
                 datos.setParametro("@Total", venta.Total);
                 datos.setParametro("@CAE", (object)venta.CAE ?? DBNull.Value);
                 datos.setParametro("@VencimientoCAE", (object)venta.VencimientoCAE ?? DBNull.Value);
@@ -470,6 +472,7 @@ namespace Negocio
             {
                 datos.cerrarConexion();
             }
+
         }
 
     }
