@@ -13,6 +13,8 @@ namespace TPC_TiendaRopa
         {
             if (!IsPostBack)
             {
+                ActualizarEstadoDescuento();
+
                 btnCancelarEdicion.Enabled = false;
 
                 cargarClientes();
@@ -370,7 +372,7 @@ namespace TPC_TiendaRopa
 
             ddlTipoFactura.Enabled = false;
 
-            ddlFormaPago.Enabled = false;
+            ddlFormaPago.Enabled = true;
 
             actualizarGrilla();
 
@@ -578,26 +580,24 @@ namespace TPC_TiendaRopa
             }
 
             foreach (DetalleVenta detalle
-                in lista)
+                 in lista)
             {
                 venta.Detalles.Add(
                     detalle);
             }
 
+            venta.DescuentoEfectivoPorcentaje =
+                ObtenerPorcentajeDescuento();
+
             decimal subtotal =
-                venta.CalcularTotal();
+                lista.Sum(x => x.Subtotal);
 
-            decimal descuento = 0;
+            decimal totalFinal =
+                venta.FormaPago == "EFECTIVO"
+                    ? venta.CalcularTotal()
+                    : subtotal;
 
-            if (venta.FormaPago ==
-                "EFECTIVO")
-            {
-                descuento =
-                    subtotal * 0.20m;
-            }
-
-            venta.Total =
-                subtotal - descuento;
+            venta.Total = totalFinal;
 
             negocio.guardar(
                 venta);
