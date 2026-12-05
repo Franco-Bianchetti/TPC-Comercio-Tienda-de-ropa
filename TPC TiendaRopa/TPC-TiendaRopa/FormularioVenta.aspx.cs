@@ -130,6 +130,7 @@ namespace TPC_TiendaRopa
             object sender,
             EventArgs e)
         {
+            ActualizarEstadoPago();
             ActualizarEstadoDescuento();
             actualizarGrilla();
         }
@@ -159,30 +160,34 @@ namespace TPC_TiendaRopa
             decimal porcentajeDescuento =
                     ObtenerPorcentajeDescuento();
 
+            int cuotas = int.Parse(ddlCuotas.SelectedValue);
+            decimal porcentajeRecargo = ObtenerPorcentajeRecargo();
+
             Venta ventaTemp = new Venta
             {
                 FormaPago = ddlFormaPago.SelectedValue,
                 DescuentoEfectivoPorcentaje = porcentajeDescuento,
+                CantidadCuotas = cuotas,
+                RecargoTarjetaPorcentaje = porcentajeRecargo,
                 Detalles = lista
             };
 
-            decimal totalFinal =
-                ddlFormaPago.SelectedValue == "EFECTIVO"
-                    ? ventaTemp.CalcularTotal()
-                    : subtotal;
+            decimal totalFinal = ventaTemp.CalcularTotal();
+            decimal descuento = subtotal > totalFinal ? subtotal - totalFinal : 0m;
+            decimal recargo = totalFinal > subtotal ? totalFinal - subtotal : 0m;
 
-            decimal descuento =
-                subtotal - totalFinal;
+            lblDescuento.Text = "$" + descuento.ToString("N2");
+            lblRecargo.Text = "$" + recargo.ToString("N2");
+            lblTotal.Text = "$" + totalFinal.ToString("N2");
 
-            if (descuento < 0m)
-                descuento = 0m;
+            if (ddlFormaPago.SelectedValue == "TARJETA CRÉDITO")
+            {
+                decimal valorCuota = ventaTemp.CalcularValorCuota();
+                lblValorCuota.Text = $"{cuotas} cuota(s) de ${valorCuota:N2}";
+            }
 
-            lblDescuento.Text =
-                "$" + descuento.ToString("N2");
-
-            lblTotal.Text =
-              "$" + totalFinal.ToString("N2");
         }
+
 
         private void limpiarFormulario()
         {
@@ -722,5 +727,92 @@ namespace TPC_TiendaRopa
             txtDescuentoEfectivo.Text = porcentaje.ToString("0.##");
             actualizarGrilla();
         }
+
+        private decimal ObternerPorcentajeRecargoTarjeta()
+        {
+            if (ddlFormaPago.SelectedValue != "TARJETA CRÉDITO")
+                return 0m;
+            string texto = txtRecargoTarjeta.Text.Trim().Replace(',', '.');
+            if (decimal.TryParse(
+                texto,
+                System.Globalization.NumberStyles.Any,
+                System.Globalization.CultureInfo.InvariantCulture,
+                out decimal porcentaje))
+            {
+                if (porcentaje < 0m) porcentaje = 0m;
+                if (porcentaje > 200m) porcentaje = 200m;
+                return porcentaje;
+            }
+            return 0m;
+        }
+
+        private void ActualizarEstadoPago()
+        {
+            // Habilitar o deshabilitar el campo de recargo según la forma de pago
+            string formaPago = ddlFormaPago.SelectedValue;
+
+            bool esEfectivo = formaPago == "EFECTIVO";  
+            txtDescuentoEfectivo.Enabled = esEfectivo;
+            if (!esEfectivo)
+            {
+                txtDescuentoEfectivo.Text = "0";
+            }
+            else if (string.IsNullOrWhiteSpace(txtDescuentoEfectivo.Text))
+            {
+                txtDescuentoEfectivo.Text = "10";
+            }
+
+            // Credito
+            bool esTarjetaCredito = formaPago == "TARJETA CRÉDITO";
+            ddlCuotas.Enabled = esTarjetaCredito;
+            h5ValorCuota.Visible = esTarjetaCredito;
+
+            if (!esTarjetaCredito)
+            {
+                ddlCuotas.SelectedValue = "1";
+                txtRecargoTarjeta.Text = "0";
+            }
+        }
+
+        protected void ddlCuotas_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            switch (ddlCuotas.SelectedValue)
+            {
+                case "1": txtRecargoTarjeta.Text = "0"; break;
+                case "3": txtRecargoTarjeta.Text = "10"; break;
+                case "6": txtRecargoTarjeta.Text = "20"; break;
+                case "12": txtRecargoTarjeta.Text = "35"; break;
+            }
+
+            actualizarGrilla();
+        }
+
+        protected void txtRecargoTarjeta_TextChanged(object sender, EventArgs e)
+        {
+            decimal porcentaje = ObtenerPorcentajeRecargo();
+            txtRecargoTarjeta.Text = porcentaje.ToString("0.##");
+            actualizarGrilla();
+        }
+
+        private decimal ObtenerPorcentajeRecargo()
+        {
+            if (ddlFormaPago.SelectedValue != "TARJETA CRÉDITO")
+                return 0m;
+
+            string texto = txtRecargoTarjeta.Text.Trim().Replace(',', '.');
+            if (decimal.TryParse(
+                texto,
+                System.Globalization.NumberStyles.Any,
+                System.Globalization.CultureInfo.InvariantCulture,
+                out decimal porcentaje))
+            {
+                if (porcentaje < 0m) porcentaje = 0m;
+                if (porcentaje > 200m) porcentaje = 200m;
+                return porcentaje;
+            }
+
+            return 0m;
+        }
+
     }
 }

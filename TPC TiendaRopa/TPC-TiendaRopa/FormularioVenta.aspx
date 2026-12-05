@@ -115,10 +115,11 @@
 
                     </div>
 
-                    <div class="col-md-3" id="divDescuentoEfectivo" runat="server">
 
-                        <label>Descuento Efectivo (%)</label>
+                    <div class="row g-3 mb-4">
 
+                    <div class="col-md-4" id="divDescuentoEfectivo" runat="server">
+                        <label class="form-label">Descuento Efectivo (%)</label>
                         <asp:TextBox
                             ID="txtDescuentoEfectivo"
                             runat="server"
@@ -126,10 +127,37 @@
                             Text="10"
                             AutoPostBack="true"
                             OnTextChanged="txtDescuentoEfectivo_TextChanged" />
+                    </div>
 
+                    <div class="col-md-4" id="divCuotas" runat="server">
+                        <label class="form-label">Cantidad de Cuotas</label>
+                        <asp:DropDownList
+                            ID="ddlCuotas"
+                            runat="server"
+                            CssClass="form-select"
+                            AutoPostBack="true"
+                            OnSelectedIndexChanged="ddlCuotas_SelectedIndexChanged">
+                            <asp:ListItem Text="1 cuota (sin interés)" Value="1" />
+                            <asp:ListItem Text="3 cuotas" Value="3" />
+                            <asp:ListItem Text="6 cuotas" Value="6" />
+                            <asp:ListItem Text="12 cuotas" Value="12" />
+                        </asp:DropDownList>
+                    </div>
+
+                    <div class="col-md-4" id="divRecargoTarjeta" runat="server">
+                        <label class="form-label">Recargo Tarjeta (%)</label>
+                        <asp:TextBox
+                            ID="txtRecargoTarjeta"
+                            runat="server"
+                            CssClass="form-control"
+                            Text="0"
+                            AutoPostBack="true"
+                            OnTextChanged="txtRecargoTarjeta_TextChanged" />
                     </div>
 
                 </div>
+
+              </div>
 
                 <hr />
 
@@ -313,7 +341,29 @@
                     Text="$0,00">
                 </asp:Label>
 
+
+
             </h5>
+
+                            <h5>
+                    Recargo Tarjeta:
+                    <asp:Label
+                        ID="lblRecargo"
+                        runat="server"
+                        Text="$0,00">
+                    </asp:Label>
+                </h5>
+
+                <h5 id="h5ValorCuota" runat="server" visible="false">
+                    Plan de pago:
+                    <asp:Label
+                        ID="lblValorCuota"
+                        runat="server"
+                        Text="">
+                    </asp:Label>
+                </h5>
+
+
 
             <h4 class="text-primary mb-0">
 

@@ -28,6 +28,35 @@ namespace Dominio
 
         public DateTime? VencimientoCAE { get; set; }
 
+        public int CantidadCuotas { get; set; } = 1;
+
+        public decimal RecargoTarjetaPorcentaje { get; set; } = 0m;
+
+        public decimal CalcularTotalTarjeta()
+        {
+            decimal subtotal = Detalles != null ? Detalles.Sum(d => d.Subtotal) : 0m;
+
+            if (FormaPago == "EFECTIVO" && DescuentoEfectivoPorcentaje > 0m)
+            {
+                decimal descuento = subtotal * (DescuentoEfectivoPorcentaje / 100m);
+                return subtotal - descuento;
+            }
+
+            if (FormaPago == "TARJETA CRÉDITO" && RecargoTarjetaPorcentaje > 0m)
+            {
+                decimal recargo = subtotal * (RecargoTarjetaPorcentaje / 100m);
+                return subtotal + recargo;
+            }
+
+            return subtotal;
+        }
+
+        public decimal CalcularValorCuota()
+        {
+            int cuotas = CantidadCuotas > 0 ? CantidadCuotas : 1;
+            return CalcularTotal() / cuotas;
+        }
+
         public List<DetalleVenta> Detalles { get; set; }
             = new List<DetalleVenta>();
 
