@@ -161,7 +161,7 @@ namespace TPC_TiendaRopa
                     ObtenerPorcentajeDescuento();
 
 
-            int cuotas = int.Parse(ddlCuotas.SelectedValue);
+            int cuotas = ObtenerCantidadCuotas();
             decimal porcentajeRecargo = ObtenerPorcentajeRecargo();
 
             Venta ventaTemp = new Venta
@@ -185,6 +185,10 @@ namespace TPC_TiendaRopa
             {
                 decimal valorCuota = ventaTemp.CalcularValorCuota();
                 lblValorCuota.Text = $"{cuotas} cuota(s) de ${valorCuota:N2}";
+            }
+            else
+            {
+                lblValorCuota.Text = "";
             }
 
         }
@@ -763,22 +767,15 @@ namespace TPC_TiendaRopa
             actualizarGrilla();
         }
 
-        private decimal ObternerPorcentajeRecargoTarjeta()
+        private int ObtenerCantidadCuotas()
         {
             if (ddlFormaPago.SelectedValue != "TARJETA CRÉDITO")
-                return 0m;
-            string texto = txtRecargoTarjeta.Text.Trim().Replace(',', '.');
-            if (decimal.TryParse(
-                texto,
-                System.Globalization.NumberStyles.Any,
-                System.Globalization.CultureInfo.InvariantCulture,
-                out decimal porcentaje))
-            {
-                if (porcentaje < 0m) porcentaje = 0m;
-                if (porcentaje > 200m) porcentaje = 200m;
-                return porcentaje;
-            }
-            return 0m;
+                return 1;
+
+            if (int.TryParse(ddlCuotas.SelectedValue, out int cuotas) && cuotas > 0)
+                return cuotas;
+
+            return 1;
         }
 
         private void ActualizarEstadoPago()
@@ -800,12 +797,14 @@ namespace TPC_TiendaRopa
             // Credito
             bool esTarjetaCredito = formaPago == "TARJETA CRÉDITO";
             ddlCuotas.Enabled = esTarjetaCredito;
+            txtRecargoTarjeta.Enabled = esTarjetaCredito;
             h5ValorCuota.Visible = esTarjetaCredito;
 
             if (!esTarjetaCredito)
             {
                 ddlCuotas.SelectedValue = "1";
                 txtRecargoTarjeta.Text = "0";
+                lblValorCuota.Text = "";
             }
         }
 
