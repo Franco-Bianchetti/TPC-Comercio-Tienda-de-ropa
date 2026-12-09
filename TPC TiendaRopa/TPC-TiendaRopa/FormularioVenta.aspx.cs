@@ -602,21 +602,20 @@ namespace TPC_TiendaRopa
                     detalle);
             }
 
-            venta.DescuentoEfectivoPorcentaje =
-                ObtenerPorcentajeDescuento();
+            try
+            {
+                venta.DescuentoEfectivoPorcentaje = ObtenerPorcentajeDescuento();
+                venta.CantidadCuotas = ObtenerCantidadCuotas();
+                venta.RecargoTarjetaPorcentaje = ObtenerPorcentajeRecargo();
+                venta.Total = venta.CalcularTotal();
 
-            decimal subtotal =
-                lista.Sum(x => x.Subtotal);
-
-            decimal totalFinal =
-                venta.FormaPago == "EFECTIVO"
-                    ? venta.CalcularTotal()
-                    : subtotal;
-
-            venta.Total = totalFinal;
-
-            negocio.guardar(
-                venta);
+                negocio.guardar(venta);
+            }
+            catch (Exception ex)
+            {
+                mostrarError("No se pudo registrar la venta: " + ex.Message);
+                return;
+            }
 
             Session["DetalleVenta"] =
                 new List<DetalleVenta>();
