@@ -160,6 +160,7 @@ namespace TPC_TiendaRopa
             decimal porcentajeDescuento =
                     ObtenerPorcentajeDescuento();
 
+
             int cuotas = int.Parse(ddlCuotas.SelectedValue);
             decimal porcentajeRecargo = ObtenerPorcentajeRecargo();
 
@@ -286,6 +287,8 @@ namespace TPC_TiendaRopa
                 return;
             }
 
+
+
             VentaNegocio negocio =
                 new VentaNegocio();
 
@@ -384,7 +387,11 @@ namespace TPC_TiendaRopa
             limpiarFormulario();
 
             lblError.Visible = false;
+
+
         }
+
+
 
         protected void btnCancelarEdicion_Click(
             object sender,
@@ -646,6 +653,34 @@ namespace TPC_TiendaRopa
 
             mostrarExito(
                 "Venta registrada correctamente y stock actualizado.");
+        }
+
+        private void resetearPantallaVenta()
+        {
+            Session["DetalleVenta"] = new List<DetalleVenta>();
+            Session["IndiceEdicion"] = null;
+
+            btnCancelarEdicion.Enabled = false;
+            btnAgregar.Text = "Agregar";
+
+            ddlCliente.SelectedIndex = 0;
+            ddlTipoFactura.SelectedIndex = 0;
+            ddlFormaPago.SelectedIndex = 0;
+
+            ddlCliente.Enabled = true;
+            ddlTipoFactura.Enabled = true;
+            ddlFormaPago.Enabled = true;
+
+            txtDescuentoEfectivo.Text = "0";
+            ddlCuotas.SelectedValue = "1";
+            txtRecargoTarjeta.Text = "0";
+            lblValorCuota.Text = "";
+
+            limpiarFormulario();
+            ActualizarEstadoPago();
+            actualizarGrilla();
+
+            lblError.Visible = false;
         }
 
         protected void btnVaciarVenta_Click(
